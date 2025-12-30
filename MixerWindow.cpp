@@ -98,13 +98,13 @@ void MixerWindow::drawChannelStrip(ID2D1RenderTarget* rt, int trackIndex, float 
 
     float currentY = y + 30;
 
-    // VU meter on the left
-    float vuMeterX = x + 5;
+    // VU meter (centered)
+    float vuMeterX = x + (width - VU_METER_WIDTH) / 2;
     float vuMeterY = currentY;
     drawVUMeter(rt, vuMeterX, vuMeterY, VU_METER_WIDTH, SLIDER_HEIGHT, track->getPeakLevel());
 
-    // Volume slider (center-right)
-    float sliderX = x + VU_METER_WIDTH + 10 + (width - VU_METER_WIDTH - 15 - SLIDER_WIDTH) / 2;
+    // Volume slider (centered)
+    float sliderX = x + (width - SLIDER_WIDTH) / 2;
     float sliderY = currentY;
     float volumeDB = linearToDB(track->getVolume());
     drawVolumeSlider(rt, sliderX, sliderY, SLIDER_WIDTH, SLIDER_HEIGHT, volumeDB, false);
@@ -173,65 +173,69 @@ void MixerWindow::drawChannelStrip(ID2D1RenderTarget* rt, int trackIndex, float 
     float eqMid = (track->getEQMid() + 12.0f) / 24.0f;
     float eqHigh = (track->getEQHigh() + 12.0f) / 24.0f;
 
+    // All EQ knobs centered, stacked vertically
+    float eqKnobX = x + width / 2;
+
     // Low EQ knob
-    float eq1X = x + width / 4;
     float eq1Y = currentY + KNOB_RADIUS * 0.7f;
-    drawRotaryKnob(rt, eq1X, eq1Y, KNOB_RADIUS * 0.7f, eqLow, false, L"Low");
+    drawRotaryKnob(rt, eqKnobX, eq1Y, KNOB_RADIUS * 0.7f, eqLow, false, L"Low");
 
     Control eq1Control;
     eq1Control.type = ControlType::LowEQKnob;
     eq1Control.trackIndex = trackIndex;
-    eq1Control.x = eq1X - KNOB_RADIUS * 0.7f;
+    eq1Control.x = eqKnobX - KNOB_RADIUS * 0.7f;
     eq1Control.y = eq1Y - KNOB_RADIUS * 0.7f;
     eq1Control.w = KNOB_RADIUS * 1.4f;
     eq1Control.h = KNOB_RADIUS * 1.4f;
     m_controls.push_back(eq1Control);
 
-    // Mid EQ knob (centered)
-    float eq2X = x + width / 2;
+    currentY += KNOB_RADIUS * 1.4f + 10;
+
+    // Mid EQ knob
     float eq2Y = currentY + KNOB_RADIUS * 0.7f;
-    drawRotaryKnob(rt, eq2X, eq2Y, KNOB_RADIUS * 0.7f, eqMid, false, L"Mid");
+    drawRotaryKnob(rt, eqKnobX, eq2Y, KNOB_RADIUS * 0.7f, eqMid, false, L"Mid");
 
     Control eq2Control;
     eq2Control.type = ControlType::MidEQKnob;
     eq2Control.trackIndex = trackIndex;
-    eq2Control.x = eq2X - KNOB_RADIUS * 0.7f;
+    eq2Control.x = eqKnobX - KNOB_RADIUS * 0.7f;
     eq2Control.y = eq2Y - KNOB_RADIUS * 0.7f;
     eq2Control.w = KNOB_RADIUS * 1.4f;
     eq2Control.h = KNOB_RADIUS * 1.4f;
     m_controls.push_back(eq2Control);
 
+    currentY += KNOB_RADIUS * 1.4f + 10;
+
     // High EQ knob
-    float eq3X = x + width * 3 / 4;
     float eq3Y = currentY + KNOB_RADIUS * 0.7f;
-    drawRotaryKnob(rt, eq3X, eq3Y, KNOB_RADIUS * 0.7f, eqHigh, false, L"High");
+    drawRotaryKnob(rt, eqKnobX, eq3Y, KNOB_RADIUS * 0.7f, eqHigh, false, L"High");
 
     Control eq3Control;
     eq3Control.type = ControlType::HighEQKnob;
     eq3Control.trackIndex = trackIndex;
-    eq3Control.x = eq3X - KNOB_RADIUS * 0.7f;
+    eq3Control.x = eqKnobX - KNOB_RADIUS * 0.7f;
     eq3Control.y = eq3Y - KNOB_RADIUS * 0.7f;
     eq3Control.w = KNOB_RADIUS * 1.4f;
     eq3Control.h = KNOB_RADIUS * 1.4f;
     m_controls.push_back(eq3Control);
 
-    currentY += KNOB_RADIUS * 1.4f + 35;
+    currentY += KNOB_RADIUS * 1.4f + 15;
 
-    // Mute and Solo buttons at bottom
-    float buttonY = y + height - BUTTON_HEIGHT - 10;
-    float muteX = x + 10;
-    float soloX = x + width / 2 + 5;
-    float buttonWidth = (width - 30) / 2;
+    // Mute and Solo buttons stacked vertically at bottom
+    float buttonWidth = width - 10;
+    float buttonX = x + 5;
+    float soloY = y + height - BUTTON_HEIGHT - 5;
+    float muteY = soloY - BUTTON_HEIGHT - 5;
 
-    drawButton(rt, muteX, buttonY, buttonWidth, BUTTON_HEIGHT, L"M", track->isMuted(), false);
-    drawButton(rt, soloX, buttonY, buttonWidth, BUTTON_HEIGHT, L"S", track->isSolo(), false);
+    drawButton(rt, buttonX, muteY, buttonWidth, BUTTON_HEIGHT, L"M", track->isMuted(), false);
+    drawButton(rt, buttonX, soloY, buttonWidth, BUTTON_HEIGHT, L"S", track->isSolo(), false);
 
     // Add controls for buttons
     Control muteControl;
     muteControl.type = ControlType::MuteButton;
     muteControl.trackIndex = trackIndex;
-    muteControl.x = muteX;
-    muteControl.y = buttonY;
+    muteControl.x = buttonX;
+    muteControl.y = muteY;
     muteControl.w = buttonWidth;
     muteControl.h = BUTTON_HEIGHT;
     m_controls.push_back(muteControl);
@@ -239,8 +243,8 @@ void MixerWindow::drawChannelStrip(ID2D1RenderTarget* rt, int trackIndex, float 
     Control soloControl;
     soloControl.type = ControlType::SoloButton;
     soloControl.trackIndex = trackIndex;
-    soloControl.x = soloX;
-    soloControl.y = buttonY;
+    soloControl.x = buttonX;
+    soloControl.y = soloY;
     soloControl.w = buttonWidth;
     soloControl.h = BUTTON_HEIGHT;
     m_controls.push_back(soloControl);

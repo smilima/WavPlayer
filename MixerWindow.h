@@ -72,8 +72,8 @@ private:
 
     // Constants
     static constexpr float MASTER_VU_WIDTH = 60.0f;  // Width of master VU meter section
-    static constexpr float CHANNEL_WIDTH = 150.0f;  // Increased for VU meter
-    static constexpr float CHANNEL_SPACING = 20.0f;
+    static constexpr float CHANNEL_WIDTH = 70.0f;  // Compact width for vertical layout
+    static constexpr float CHANNEL_SPACING = 10.0f;
     static constexpr float MARGIN = 20.0f;
     static constexpr float KNOB_RADIUS = 20.0f;
     static constexpr float SLIDER_HEIGHT = 150.0f;
