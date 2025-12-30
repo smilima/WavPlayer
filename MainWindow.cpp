@@ -730,17 +730,51 @@ bool MainWindow::loadAudioFile(const std::wstring& filename) {
     }
 
     auto& tracks = m_project->getTracks();
-    if (!tracks.empty()) {
-        TrackRegion region;
-        region.clip = clip;
-        region.startTime = 0.0;
-        region.clipOffset = 0.0;
-        region.duration = clip->getDuration();
+    std::shared_ptr<Track> targetTrack;
 
-        tracks[0]->addRegion(region);
-        refreshProjectDuration();
-        markProjectModified();
+    // Try to use the currently selected track if it's empty
+    int selectedIndex = m_timelineView->getSelectedTrackIndex();
+    if (selectedIndex >= 0 && selectedIndex < static_cast<int>(tracks.size())) {
+        auto selectedTrack = tracks[selectedIndex];
+        if (selectedTrack->getRegions().empty()) {
+            targetTrack = selectedTrack;
+        }
     }
+
+    // If no suitable selected track, find the first empty track
+    if (!targetTrack) {
+        for (auto& track : tracks) {
+            if (track->getRegions().empty()) {
+                targetTrack = track;
+                break;
+            }
+        }
+    }
+
+    // If no empty track exists, create a new one
+    if (!targetTrack) {
+        const int trackNumber = m_nextTrackNumber++;
+        const size_t colorIndex =
+            static_cast<size_t>((trackNumber - 2) % TRACK_COLORS.size());
+
+        targetTrack = std::make_shared<Track>(L"Track " + std::to_wstring(trackNumber));
+        targetTrack->setColor(TRACK_COLORS[colorIndex]);
+        targetTrack->setVisible(true);
+
+        m_project->addTrack(targetTrack);
+        m_timelineView->addTrack(targetTrack);
+    }
+
+    // Add the audio region to the target track
+    TrackRegion region;
+    region.clip = clip;
+    region.startTime = 0.0;
+    region.clipOffset = 0.0;
+    region.duration = clip->getDuration();
+
+    targetTrack->addRegion(region);
+    refreshProjectDuration();
+    markProjectModified();
 
     m_timelineView->invalidate();
     return true;
