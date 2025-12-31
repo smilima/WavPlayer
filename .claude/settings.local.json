@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(msbuild:*)",
+      "Bash(\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" \"C:\\Users\\andre\\.claude-worktrees\\WavPlayer\\inspiring-mccarthy\\WavPlayer.sln\" /p:Configuration=Release /p:Platform=x64 /t:WavPlayer /m)",
+      "Bash(where:*)"
+    ]
+  }
+}

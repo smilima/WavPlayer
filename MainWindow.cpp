@@ -729,18 +729,20 @@ bool MainWindow::loadAudioFile(const std::wstring& filename) {
         return false;
     }
 
-    auto& tracks = m_project->getTracks();
-    if (!tracks.empty()) {
-        TrackRegion region;
-        region.clip = clip;
-        region.startTime = 0.0;
-        region.clipOffset = 0.0;
-        region.duration = clip->getDuration();
+    // Always create a new track for the imported audio
+    handleTrackAdd();
 
-        tracks[0]->addRegion(region);
-        refreshProjectDuration();
-        markProjectModified();
-    }
+    TrackRegion region;
+    region.clip = clip;
+    region.startTime = 0.0;
+    region.clipOffset = 0.0;
+    region.duration = clip->getDuration();
+
+    // Add to the last (newly created) track
+    auto& tracks = m_project->getTracks();
+    tracks.back()->addRegion(region);
+    refreshProjectDuration();
+    markProjectModified();
 
     m_timelineView->invalidate();
     return true;
