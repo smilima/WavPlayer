@@ -103,6 +103,9 @@ bool MainWindow::create(const wchar_t* title, int width, int height) {
     // Load and apply settings to views
     loadSettings();
 
+    // Try to load the last opened project
+    tryLoadLastProject();
+
     // Show mixer window if it was visible when app was closed
     if (m_settings.getMixerWindowVisible() && m_mixerWindow) {
         ShowWindow(m_mixerWindow->getHWND(), SW_SHOW);
@@ -218,11 +221,22 @@ void MainWindow::configureTimelineCallbacks() {
 }
 
 void MainWindow::configureTransportCallbacks() {
+    constexpr double SKIP_SECONDS = 5.0;  // Skip amount for rewind/fast forward
+
     m_transportBar->setFollowPlayheadCallback([this]() { toggleFollowPlayhead(); });
     m_transportBar->setPlayCallback([this]() { play(); });
     m_transportBar->setPauseCallback([this]() { pause(); });
     m_transportBar->setStopCallback([this]() { stop(); });
-    m_transportBar->setRewindCallback([this]() { resetPlaybackToStart(); });
+    m_transportBar->setRewindCallback([this, SKIP_SECONDS]() {
+        if (m_audioEngine && m_audioEngine->isPlaying()) {
+            skipPlayhead(-SKIP_SECONDS);
+        } else {
+            resetPlaybackToStart();
+        }
+    });
+    m_transportBar->setFastForwardCallback([this, SKIP_SECONDS]() {
+        skipPlayhead(SKIP_SECONDS);
+    });
     m_transportBar->setRecordCallback([this]() { toggleRecording(); });
 }
 
@@ -309,10 +323,36 @@ void MainWindow::resetPlaybackToStart() {
         m_audioEngine->setPosition(0);
     }
     if (m_timelineView) {
-        m_timelineView->setPlayheadPosition(0);
+        m_timelineView->setPlayheadPosition(0, false);  // Don't notify - already set on audio engine
     }
     if (m_transportBar) {
         m_transportBar->setPosition(0);
+    }
+}
+
+void MainWindow::skipPlayhead(double deltaSeconds) {
+    if (!m_audioEngine) {
+        return;
+    }
+
+    double currentPos = m_audioEngine->getPosition();
+    double newPos = currentPos + deltaSeconds;
+
+    // Clamp to valid range
+    if (newPos < 0.0) {
+        newPos = 0.0;
+    }
+    double duration = m_audioEngine->getDuration();
+    if (duration > 0.0 && newPos > duration) {
+        newPos = duration;
+    }
+
+    m_audioEngine->setPosition(newPos);
+    if (m_timelineView) {
+        m_timelineView->setPlayheadPosition(newPos, false);
+    }
+    if (m_transportBar) {
+        m_transportBar->setPosition(newPos);
     }
 }
 
@@ -455,6 +495,21 @@ INT_PTR CALLBACK AboutDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPa
                 );
                 SendMessage(hTitle, WM_SETFONT, (WPARAM)hFont, TRUE);
             }
+
+            // Load and set large icon at 256x256
+            HWND hIcon = GetDlgItem(hDlg, IDC_STATIC_ICON);
+            if (hIcon) {
+                HICON hLargeIcon = (HICON)LoadImage(
+                    Application::getInstance().getHInstance(),
+                    MAKEINTRESOURCE(IDI_WAVPLAYER),
+                    IMAGE_ICON,
+                    256, 256,
+                    LR_DEFAULTCOLOR
+                );
+                if (hLargeIcon) {
+                    SendMessage(hIcon, STM_SETIMAGE, IMAGE_ICON, (LPARAM)hLargeIcon);
+                }
+            }
         }
         return (INT_PTR)TRUE;
 
@@ -468,6 +523,16 @@ INT_PTR CALLBACK AboutDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPa
                     DeleteObject(hFont);
                 }
             }
+
+            // Clean up the icon
+            HWND hIcon = GetDlgItem(hDlg, IDC_STATIC_ICON);
+            if (hIcon) {
+                HICON hLargeIcon = (HICON)SendMessage(hIcon, STM_GETIMAGE, IMAGE_ICON, 0);
+                if (hLargeIcon) {
+                    DestroyIcon(hLargeIcon);
+                }
+            }
+
             EndDialog(hDlg, LOWORD(wParam));
             return (INT_PTR)TRUE;
         }
@@ -811,7 +876,7 @@ void MainWindow::stop(bool resetPlayhead) {
         m_audioEngine->setPosition(positionBeforeStop);
     }
     if (m_timelineView) {
-        m_timelineView->setPlayheadPosition(positionBeforeStop);
+        m_timelineView->setPlayheadPosition(positionBeforeStop, false);  // Don't notify - already set on audio engine
     }
     if (m_transportBar) {
         m_transportBar->setPosition(positionBeforeStop);
@@ -1045,7 +1110,7 @@ void MainWindow::updatePlaybackPosition() {
     if (m_audioEngine->isPlaying()) {
         const double pos = m_audioEngine->getPosition();
         m_transportBar->setPosition(pos);
-        m_timelineView->setPlayheadPosition(pos);
+        m_timelineView->setPlayheadPosition(pos, false);  // Don't notify - position from audio engine
 
         // Update mixer window VU meters during playback
         if (m_mixerWindow && IsWindowVisible(m_mixerWindow->getHWND())) {
@@ -1056,7 +1121,7 @@ void MainWindow::updatePlaybackPosition() {
     if (m_audioEngine->isRecording()) {
         const double recordDuration = m_audioEngine->getRecordingDuration();
         m_transportBar->setPosition(recordDuration);
-        m_timelineView->setPlayheadPosition(recordDuration);
+        m_timelineView->setPlayheadPosition(recordDuration, false);  // Don't notify - position from audio engine
     }
 }
 
@@ -1259,6 +1324,30 @@ void MainWindow::saveMixerWindowPosition() {
         m_settings.setMixerWindowWidth(rc.right - rc.left);
         m_settings.setMixerWindowHeight(rc.bottom - rc.top);
     }
+}
+
+bool MainWindow::tryLoadLastProject() {
+    std::wstring lastProjectPath = m_settings.getLastProjectPath();
+    if (lastProjectPath.empty()) {
+        return false;
+    }
+
+    // Check if the file exists
+    DWORD attribs = GetFileAttributes(lastProjectPath.c_str());
+    if (attribs == INVALID_FILE_ATTRIBUTES) {
+        // File no longer exists, clear the setting
+        m_settings.setLastProjectPath(L"");
+        return false;
+    }
+
+    // Try to load the project
+    if (!m_project->load(lastProjectPath)) {
+        return false;
+    }
+
+    syncProjectToUI();
+    updateWindowTitle();
+    return true;
 }
 
 LRESULT CALLBACK MainWindow::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {

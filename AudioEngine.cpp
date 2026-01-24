@@ -17,7 +17,7 @@ bool AudioClip::loadFromFile(const std::wstring& filename) {
     file.read(riff, 4);
     if (strncmp(riff, "RIFF", 4) != 0) return false;
 
-    uint32_t fileSize;
+    uint32_t fileSize = 0;
     file.read(reinterpret_cast<char*>(&fileSize), 4);
 
     char wave[4];
@@ -29,7 +29,7 @@ bool AudioClip::loadFromFile(const std::wstring& filename) {
     
     while (file) {
         char chunkId[4];
-        uint32_t chunkSize;
+        uint32_t chunkSize = 0;
         
         file.read(chunkId, 4);
         if (!file) break;
@@ -38,13 +38,13 @@ bool AudioClip::loadFromFile(const std::wstring& filename) {
         if (!file) break;
 
         if (strncmp(chunkId, "fmt ", 4) == 0) {
-            uint16_t audioFormat;
+            uint16_t audioFormat = 0;
             file.read(reinterpret_cast<char*>(&audioFormat), 2);
             file.read(reinterpret_cast<char*>(&m_format.channels), 2);
             file.read(reinterpret_cast<char*>(&m_format.sampleRate), 4);
-            
-            uint32_t byteRate;
-            uint16_t blockAlign;
+
+            uint32_t byteRate = 0;
+            uint16_t blockAlign = 0;
             file.read(reinterpret_cast<char*>(&byteRate), 4);
             file.read(reinterpret_cast<char*>(&blockAlign), 2);
             file.read(reinterpret_cast<char*>(&m_format.bitsPerSample), 2);
@@ -125,8 +125,8 @@ bool AudioClip::saveToFile(const std::wstring& filename) const {
     uint16_t channels = m_format.channels;
     uint32_t sampleRate = m_format.sampleRate;
     uint16_t bitsPerSample = 16;  // Always save as 16-bit
-    uint32_t byteRate = sampleRate * channels * (bitsPerSample / 8);
-    uint16_t blockAlign = channels * (bitsPerSample / 8);
+    uint32_t byteRate = static_cast<uint32_t>(sampleRate) * static_cast<uint32_t>(channels) * static_cast<uint32_t>(bitsPerSample / 8);
+    uint16_t blockAlign = static_cast<uint16_t>(channels * (bitsPerSample / 8));
     
     file.write(reinterpret_cast<const char*>(&audioFormat), 2);
     file.write(reinterpret_cast<const char*>(&channels), 2);
@@ -379,15 +379,10 @@ void AudioEngine::stop() {
 
 void AudioEngine::setPosition(double seconds) {
     size_t frame = static_cast<size_t>(seconds * m_waveFormat.nSamplesPerSec);
-    
-    if (m_isPlaying) {
-        // Adjust start time to maintain correct position
-        double currentPos = getPosition();
-        double offset = seconds - currentPos;
-        m_playbackStartTime += std::chrono::microseconds(static_cast<long long>(offset * 1e6));
-    } else {
-        m_playbackPosition = frame;
-    }
+
+    // Update the playback position atomically
+    // During playback, there may be a brief delay as queued buffers play out
+    m_playbackPosition = frame;
 }
 
 double AudioEngine::getPosition() const {

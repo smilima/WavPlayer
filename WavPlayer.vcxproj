@@ -54,6 +54,9 @@
   <ItemGroup>
     <Image Include="WavPlayer.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="WavPlayer.cd" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>

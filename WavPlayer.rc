@@ -26,19 +26,19 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
 1 TEXTINCLUDE
 BEGIN
-    "resource.h\0"
+"resource.h\0"
 END
 
 2 TEXTINCLUDE
 BEGIN
-    "#include ""winres.h""\r\n"
-    "\0"
+"#include ""winres.h""\r\n"
+"\0"
 END
 
 3 TEXTINCLUDE
 BEGIN
-    "\r\n"
-    "\0"
+"\r\n"
+"\0"
 END
 
 #endif    // APSTUDIO_INVOKED
@@ -64,13 +64,13 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | DS_CENTER | WS_POPUP | WS_CAPTI
 CAPTION "About WavPlayer"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    ICON            IDI_WAVPLAYER,IDC_STATIC_ICON,14,14,128,128
-    LTEXT           "WavPlayer",IDC_STATIC_TITLE,155,28,190,20,SS_NOPREFIX
-    LTEXT           "Version 1.0.0",IDC_STATIC_VERSION,155,60,190,8
-    LTEXT           "A modern digital audio workstation (DAW) application.",IDC_STATIC_DESCRIPTION,155,76,190,16
-    LTEXT           "Developed using C++ and Win32 API with Direct2D rendering.",IDC_STATIC,155,98,190,16
-    LTEXT           "Copyright \xA9 2024 WavPlayer Developers",IDC_STATIC_COPYRIGHT,155,120,190,8
-    DEFPUSHBUTTON   "OK",IDOK,155,180,50,20
+ICON            IDI_WAVPLAYER, IDC_STATIC_ICON, 14, 14, 256, 256
+LTEXT           "WavPlayer", IDC_STATIC_TITLE, 155, 28, 190, 20, SS_NOPREFIX
+LTEXT           "Version 1.0.0", IDC_STATIC_VERSION, 155, 60, 190, 8
+LTEXT           "A modern digital audio workstation (DAW) application.", IDC_STATIC_DESCRIPTION, 155, 76, 190, 16
+LTEXT           "Developed using C++ and Win32 API with Direct2D rendering.", IDC_STATIC, 155, 98, 190, 16
+LTEXT           "Copyright \xA9 2024 WavPlayer Developers", IDC_STATIC_COPYRIGHT, 155, 120, 190, 8
+DEFPUSHBUTTON   "OK", IDOK, 155, 180, 50, 20
 END
 
 #endif    // English (United States) resources

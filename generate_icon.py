@@ -6,6 +6,8 @@ Features: Waveform visualization with modern gradient colors
 
 from PIL import Image, ImageDraw
 import math
+import struct
+import io
 
 def create_icon(size):
     """Create a single icon at the specified size"""
@@ -76,57 +78,97 @@ def create_icon(size):
 
     return img
 
+def create_ico_file(images, output_path):
+    """
+    Manually create an ICO file with multiple sizes.
+    This works around Pillow's limitations with multi-size ICO files.
+    """
+    # ICO file structure:
+    # - Header (6 bytes): reserved (2), type (2), count (2)
+    # - Directory entries (16 bytes each): width, height, colors, reserved, planes, bpp, size, offset
+    # - Image data: PNG-encoded images
+
+    image_data = []
+
+    # Convert each image to PNG format in memory
+    for img in images:
+        png_buffer = io.BytesIO()
+        img.save(png_buffer, format='PNG')
+        png_data = png_buffer.getvalue()
+        image_data.append(png_data)
+
+    # Calculate offsets
+    header_size = 6
+    dir_entry_size = 16
+    data_offset = header_size + (dir_entry_size * len(images))
+
+    # Build ICO file
+    ico_data = io.BytesIO()
+
+    # Write header
+    ico_data.write(struct.pack('<HHH', 0, 1, len(images)))  # reserved, type (1=icon), count
+
+    # Write directory entries
+    current_offset = data_offset
+    for i, (img, data) in enumerate(zip(images, image_data)):
+        width = img.width if img.width < 256 else 0  # 0 means 256
+        height = img.height if img.height < 256 else 0
+
+        ico_data.write(struct.pack('<BBBB', width, height, 0, 0))  # width, height, colors, reserved
+        ico_data.write(struct.pack('<HH', 1, 32))  # planes, bpp
+        ico_data.write(struct.pack('<I', len(data)))  # size of image data
+        ico_data.write(struct.pack('<I', current_offset))  # offset to image data
+
+        current_offset += len(data)
+
+    # Write image data
+    for data in image_data:
+        ico_data.write(data)
+
+    # Save to file
+    with open(output_path, 'wb') as f:
+        f.write(ico_data.getvalue())
+
+    return len(images)
+
 def main():
     """Generate multi-resolution ICO file"""
-    # Generate icons at standard Windows icon sizes (ICO format supports up to 256x256)
-    ico_sizes = [16, 24, 32, 48, 64, 96, 128, 256]
+    # Generate icons at standard Windows icon sizes (up to 256 for ICO compatibility)
+    # Note: ICO format typically supports up to 256x256 best, larger sizes should be PNG
+    ico_sizes = [16, 24, 32, 48, 64, 128, 256]
     ico_images = [create_icon(size) for size in ico_sizes]
 
     # Save as ICO file with multiple resolutions
-    # Note: Pillow has limitations with multi-size ICO files
-    # We'll save the most common sizes in BMP format for better compatibility
     output_path = 'WavPlayer.ico'
 
-    # Try saving with bitmap format for better Windows compatibility
+    # Save ICO file with multiple resolutions embedded using manual ICO creator
     try:
-        # Create a new list with converted images
-        bmp_images = []
-        for img in ico_images:
-            # Convert RGBA to RGB with white background for BMP compatibility
-            if img.mode == 'RGBA':
-                rgb_img = Image.new('RGB', img.size, (255, 255, 255))
-                rgb_img.paste(img, mask=img.split()[3])  # Use alpha channel as mask
-                bmp_images.append(img)  # Keep RGBA for modern ICO format
-            else:
-                bmp_images.append(img)
-
-        # Save with multiple sizes
-        bmp_images[0].save(
-            output_path,
-            format='ICO',
-            sizes=[(s, s) for s in ico_sizes]
-        )
-        print(f"✓ Generated {output_path} with {len(ico_sizes)} sizes: {ico_sizes}")
+        num_sizes = create_ico_file(ico_images, output_path)
+        print(f"[OK] Generated {output_path} with {num_sizes} sizes: {ico_sizes}")
     except Exception as e:
-        print(f"Warning: ICO multi-size save failed: {e}")
-        # Fallback: save just the 48x48 version
-        ico_images[3].save(output_path, format='ICO')
-        print(f"✓ Generated {output_path} (fallback: 48x48 only)")
-
-    # Also create a 512x512 version for high-DPI displays
-    large_icon = create_icon(512)
+        print(f"Error: ICO creation failed: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
 
     # Save preview PNGs at useful sizes
-    large_icon.save('icon_preview.png')
-    print(f"✓ Generated icon_preview.png (512x512) for preview")
+    # 512x512 for high-DPI displays and preview
+    icon_512 = create_icon(512)
+    icon_512.save('icon_preview.png')
+    print(f"[OK] Generated icon_preview.png (512x512) for preview")
 
-    # Save a 256x256 PNG for About dialog and other uses
+    # Save a 500x500 PNG specifically for About dialog
+    icon_500 = create_icon(500)
+    icon_500.save('icon_500.png')
+    print(f"[OK] Generated icon_500.png (500x500) for About dialog")
+
+    # Save a 256x256 PNG for other uses
     ico_images[-1].save('icon_256.png')
-    print(f"✓ Generated icon_256.png (256x256) for About dialog")
+    print(f"[OK] Generated icon_256.png (256x256) for general use")
 
     # Save a 48x48 PNG for smaller displays
     ico_images[3].save('icon_48.png')
-    print(f"✓ Generated icon_48.png (48x48) for small displays")
+    print(f"[OK] Generated icon_48.png (48x48) for small displays")
 
 if __name__ == '__main__':
     main()

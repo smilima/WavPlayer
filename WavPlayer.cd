@@ -1,0 +1,175 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1" GroupingSetting="Access">
+  <Class Name="Application">
+    <Position X="6.25" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAABAgAAABgAEAAAAAAKACAAwAAAAgAACAAAQ=</HashCode>
+      <FileName>Application.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MainWindow">
+    <Position X="9" Y="0.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>EAoEIAALjiHnAgMAAxIOIAYA4gCjxgDIBABAYpKjcCE=</HashCode>
+      <FileName>MainWindow.h</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="m_settings" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="D2DWindow">
+    <Position X="19.75" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>QAoAoAEEAJBIhABDggADEgAAEAAgwEGkAABAQSgCICA=</HashCode>
+      <FileName>D2DWindow.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TimelineView">
+    <Position X="21.25" Y="11" Width="2.25" />
+    <NestedTypes>
+      <Struct Name="TimelineView::ScrollbarMetrics" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>TimelineView.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+      <Enum Name="TimelineView::TrackButton" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>TimelineView.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>SCKHNEzaKIDR1EiwYQkAGhVCQEYl+gZhghAAzQGSIJQ=</HashCode>
+      <FileName>TimelineView.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TransportBar">
+    <Position X="23.75" Y="11" Width="2" />
+    <NestedTypes>
+      <Struct Name="TransportBar::Button" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>TransportBar.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>Co8EAQKSAShCgABUQEABmFgCEOCggIMmQEAUAAqGJpE=</HashCode>
+      <FileName>TransportBar.h</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="m_tooltip" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="SpectrumWindow">
+    <Position X="26.25" Y="11" Width="2" />
+    <NestedTypes>
+      <Struct Name="SpectrumWindow::BiquadFilter" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>SpectrumWindow.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+      <Struct Name="SpectrumWindow::BandRange" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>SpectrumWindow.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>QMIABgDCICBQxAkBgQAQEAAEBDAwgAAgAQwgAAQDAgA=</HashCode>
+      <FileName>SpectrumWindow.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MixerWindow">
+    <Position X="18.75" Y="11" Width="2" />
+    <NestedTypes>
+      <Enum Name="MixerWindow::ControlType" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>MixerWindow.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+      <Struct Name="MixerWindow::Control" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>MixerWindow.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>MgYgAACABBDEQAgAAABBE8IEABAgFhgwAEAAIAACIIA=</HashCode>
+      <FileName>MixerWindow.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AudioEngine">
+    <Position X="0.5" Y="0.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>IwlMowUQElEEIhEDGLEBipoKQECiARLGiIggoAsAsJA=</HashCode>
+      <FileName>AudioEngine.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AudioClip">
+    <Position X="3.5" Y="16" Width="2.25" />
+    <NestedTypes>
+      <Struct Name="AudioClip::WaveformCache" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>AudioEngine.h</NewMemberFileName>
+        </TypeIdentifier>
+      </Struct>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AAIAAAAAAAAAIAAiAGACIUAgAAAAAAAAAAAQIAAAAIA=</HashCode>
+      <FileName>AudioEngine.h</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="m_format" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Project">
+    <Position X="3.25" Y="0.5" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>AkAEAARAAIHAAAEQBJwQCgAAABBACSCEAABEIAQAKUE=</HashCode>
+      <FileName>Project.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Track">
+    <Position X="15.5" Y="0.5" Width="2" />
+    <TypeIdentifier>
+      <HashCode>HYIgAAoGCFEUAoCBGBAAAEAAIAYAwClUIQiEgAgIQIA=</HashCode>
+      <FileName>Track.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Settings">
+    <Position X="12" Y="0.5" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>bAUDREAfgICDQBKQwAAEAGQgUkYAAAQAgkEgBEAooZA=</HashCode>
+      <FileName>Settings.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TooltipWindow" Collapsed="true">
+    <Position X="35.5" Y="23.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AIAAIAAAIBAAAgABAAAAABAAAAAAIACABABAwAAQAAA=</HashCode>
+      <FileName>TooltipWindow.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Struct Name="AudioFormat">
+    <Position X="3.75" Y="13.25" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAQAAAAAAAAAAAAAAAACABAAAAAAAAAYAAAAAAA=</HashCode>
+      <FileName>AudioEngine.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="TrackRegion">
+    <Position X="39.5" Y="3.5" Width="1.75" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAIAAAAAAAAAAAAgACAAAAAAAAAgAAAAAAAgAAA=</HashCode>
+      <FileName>Track.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Color">
+    <Position X="37.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAIAAAAAAACAAAAAAAoAQABgAAAAAA=</HashCode>
+      <FileName>D2DWindow.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

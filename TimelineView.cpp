@@ -140,12 +140,17 @@ void TimelineView::clearRegionSelection() {
     }
 }
 
-void TimelineView::setPlayheadPosition(double seconds) {
+void TimelineView::setPlayheadPosition(double seconds, bool notifyCallback) {
     double newPosition = std::max(0.0, seconds);
 
     // Only invalidate if position actually changed
     if (std::abs(m_playheadPosition - newPosition) > 1e-9) {
         m_playheadPosition = newPosition;
+
+        // Notify audio engine of position change
+        if (notifyCallback && m_onPlayheadChanged) {
+            m_onPlayheadChanged(m_playheadPosition);
+        }
 
         // Auto-scroll to keep playhead visible if follow mode is enabled
         if (m_followPlayhead) {

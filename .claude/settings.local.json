@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python generate_icon.py:*)",
+      "Bash(pip install:*)",
+      "Bash(ls:*)",
+      "Bash(findstr:*)",
+      "Bash(dir:*)",
+      "Bash(python:*)",
+      "Bash(\"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2022\\\\Community\\\\MSBuild\\\\Current\\\\Bin\\\\MSBuild.exe\" WavPlayer.sln /p:Configuration=Release /p:Platform=x64 /t:Build /v:minimal)",
+      "Bash(cmd /c:*)",
+      "Bash(\"/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe\" WavPlayer.sln /p:Configuration=Release /p:Platform=x64 /t:Build /v:minimal)",
+      "Bash(where.exe:*)",
+      "Bash(cmd.exe /c:*)",
+      "Bash(msbuild.exe:*)",
+      "Bash(\"/mnt/c/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe\" \"C:/Users/andre/OneDrive/Documents/Code/WavPlayer/WavPlayer.sln\" /p:Configuration=Release /p:Platform=x64 /t:Build /v:minimal)",
+      "Bash(powershell.exe:*)",
+      "Bash(\"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\2022\\\\Community\\\\MSBuild\\\\Current\\\\Bin\\\\MSBuild.exe\" WavPlayer.sln /t:Clean,Build /p:Configuration=Release /p:Platform=x64 /v:minimal)",
+      "Bash(\"C:/Program Files/Microsoft Visual Studio/2022/Community/MSBuild/Current/Bin/MSBuild.exe\" WavPlayer.sln /t:Clean,Build /p:Configuration=Release /p:Platform=x64 /v:minimal)"
+    ]
+  }
+}
